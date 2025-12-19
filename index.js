@@ -11,7 +11,6 @@ const CYAN = "\x1b[36m";
 const MAGENTA = "\x1b[35m";
 const BOLD = "\x1b[1m";
 const DIM = "\x1b[2m";
-const UNDERLINE = "\x1b[4m";
 const RESET = "\x1b[0m";
 
 // Find prettier: check local node_modules, then fall back to PATH
@@ -265,10 +264,13 @@ for (const file of files) {
     const diags = allHunkDiagnostics(file, original, formatted);
 
     for (const { line, col, category } of diags) {
-      const link = `${UNDERLINE}${file}:${line}:${col}${RESET}`;
-      const label = `${category.color}${BOLD}${category.label}${RESET}`;
-      const desc = `${DIM}${category.desc}${RESET}`;
-      console.error(`${link}  ${label}  ${desc}`);
+      // Format: file:line:col: error: message (rule)
+      // This is compatible with VS Code, GitHub Actions problem matchers, and most editors
+      const location = `${file}:${line}:${col}:`;
+      const severity = `${RED}error${RESET}:`;
+      const message = category.desc;
+      const rule = `${DIM}(prettier/${category.type})${RESET}`;
+      console.error(`${location} ${severity} ${message} ${rule}`);
       errorCount++;
     }
   }

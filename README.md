@@ -17,17 +17,19 @@ This tool gives you **clickable links and clear descriptions**:
 ```
 ❌ Prettier check failed
 
-src/index.js:12:5      Indent         Add 2 spaces of indentation
-src/index.js:45:80     Line too long  Line exceeds print width
-src/index.js:67:1      Insert         Line needs to be added
-src/components/App.tsx:23:15  Spacing  Fix spacing around brackets
+src/index.js:12:5: error: Add 2 spaces of indentation (prettier/indent)
+src/index.js:45:80: error: Line exceeds print width (prettier/line-length)
+src/index.js:67:1: error: Line needs to be added (prettier/insert)
+src/components/App.tsx:23:15: error: Fix spacing around brackets (prettier/spacing)
 
 ✖ 4 formatting errors
 
 Run prettier --write to fix automatically
 ```
 
-Every line is a **clickable link** (`file:line:col`) that takes you directly to the issue in your editor.
+- **Clickable links** - `file:line:col` format works in VS Code, terminals, and most editors
+- **Standard format** - Compatible with GitHub Actions problem matchers
+- **Rule names** - `(prettier/indent)`, `(prettier/spacing)`, etc. for easy filtering
 
 ## Features
 
@@ -83,6 +85,20 @@ All Prettier options and plugins work as expected:
 npx prettier-pretty-check --check "**/*.java" --plugin=prettier-plugin-java
 ```
 
+## GitHub Actions
+
+The output format is compatible with GitHub Actions problem matchers. Add this to your workflow:
+
+```yaml
+- name: Add Prettier matcher
+  run: echo "::add-matcher::node_modules/prettier-pretty-check/problem-matcher.json"
+
+- name: Check formatting
+  run: npx prettier-pretty-check --check "src/**/*.{js,ts}"
+```
+
+This will show formatting errors as annotations directly on your PR.
+
 ## How it works
 
 1. When `--check` is **not** present: passes everything through to Prettier unchanged
@@ -90,7 +106,7 @@ npx prettier-pretty-check --check "**/*.java" --plugin=prettier-plugin-java
    - Runs Prettier with `--list-different` to find unformatted files
    - For each file, compares original vs formatted output
    - Parses the diff to extract meaningful diagnostics
-   - Displays clickable links with categorized descriptions
+   - Outputs in standard `file:line:col: error: message (rule)` format
 
 ## Requirements
 
